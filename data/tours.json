@@ -1,0 +1,1301 @@
+{
+  "revision": "2026-12-16T01:15:00+01:00",
+  "days": [
+    {
+      "id": "arrival",
+      "date": "2027-01-04",
+      "title": "Einfahren in Hopfgarten",
+      "tag": "Optional",
+      "base": "Hopfgarten",
+      "start": "12:45",
+      "by": "14:55",
+      "color": "#097a91",
+      "brief": "An der Salvenbahn I nur mit genügend Zeit starten. Ticket und Ausrüstung vorher holen. Ab der Mittelstation weiter zum Rigi oder über 20a direkt zurück.",
+      "rescue": "Ab Mittelstation 20a. Bei Sperre vor der Bergfahrt Talfahrt mit der Salvenbahn I klären. Nach 13:30 nur die Kurzrunde.",
+      "options": [
+        {
+          "label": "Rigi kompakt",
+          "path": [
+            "L20",
+            "L21",
+            "21c",
+            "21-Ende",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "L21",
+              "hut": "H125542062",
+              "minutes": 15
+            }
+          ]
+        },
+        {
+          "label": "Schernthann",
+          "path": [
+            "L20",
+            "L24",
+            "24a",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "L20",
+              "hut": "H2691431509",
+              "minutes": 15
+            }
+          ]
+        },
+        {
+          "label": "Direkt ins Tal",
+          "path": [
+            "L20",
+            "20a"
+          ],
+          "breaks": []
+        }
+      ],
+      "minLifts": 2,
+      "gates": {
+        "L20": "13:30"
+      }
+    },
+    {
+      "id": "west",
+      "date": "2027-01-05",
+      "title": "Salve, Itter & Söll",
+      "tag": "Westen",
+      "base": "Hopfgarten",
+      "start": "08:20",
+      "by": "15:05",
+      "color": "#007c68",
+      "brief": "Vor der ersten Bergfahrt die Übergänge an der Kraftalm und die Rückfahrt mit der 42 bestätigen. Die Kasbichlbahn fährt nicht täglich und wird nicht benötigt.",
+      "rescue": "Bei Verzug die Schleife 51a auslassen. Bis 12:45 in Hochsöll zur 42. Vom Hexen6er direkt 43. Fehlt 42, Talfahrt 40 oder freigegebene 40a nach Söll und Taxi nach Hopfgarten. In Itter bei Ausfall von 30 ebenfalls Taxi.",
+      "options": [
+        {
+          "label": "Stöckl & Siller",
+          "path": [
+            "L20",
+            "L22",
+            "22",
+            "Rigi",
+            "Kraft",
+            "30",
+            "L30",
+            "30a",
+            "Rigi2",
+            "Kraft",
+            "40K",
+            "46",
+            "L45",
+            "45",
+            "L44",
+            "44",
+            "L43",
+            "43rot",
+            "L43",
+            "43aOst",
+            "51",
+            "L51",
+            "51a",
+            "L51",
+            "43aHeim",
+            "L42",
+            "22",
+            "21a",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "L22",
+              "hut": "H138647958",
+              "minutes": 15
+            },
+            {
+              "after": "46",
+              "hut": "H157532100",
+              "minutes": 35
+            }
+          ]
+        },
+        {
+          "label": "Drei Täler & Siller",
+          "path": [
+            "L20",
+            "L22",
+            "22",
+            "Rigi",
+            "Kraft",
+            "30",
+            "L30",
+            "30a",
+            "Rigi2",
+            "Kraft",
+            "40K",
+            "46",
+            "L45",
+            "45",
+            "L45",
+            "43",
+            "L43",
+            "43aOst",
+            "51",
+            "L51",
+            "51a",
+            "L51",
+            "43aHeim",
+            "L42",
+            "22",
+            "21a",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "L22",
+              "hut": "H138647958",
+              "minutes": 15
+            },
+            {
+              "after": "46",
+              "hut": "H157532100",
+              "minutes": 35
+            }
+          ]
+        },
+        {
+          "label": "Drei Täler",
+          "path": [
+            "L20",
+            "L22",
+            "22",
+            "Rigi",
+            "Kraft",
+            "30",
+            "L30",
+            "30a",
+            "Rigi2",
+            "Kraft",
+            "40K",
+            "46",
+            "L45",
+            "45",
+            "L45",
+            "43",
+            "L43",
+            "43a",
+            "L42",
+            "22",
+            "21a",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "L22",
+              "hut": "H138647958",
+              "minutes": 15
+            },
+            {
+              "after": "46",
+              "hut": "H157532100",
+              "minutes": 35
+            }
+          ]
+        },
+        {
+          "label": "Ohne Talabfahrt Itter",
+          "path": [
+            "L20",
+            "L22",
+            "22",
+            "Rigi",
+            "Kraft",
+            "40K",
+            "46",
+            "L45",
+            "45",
+            "L45",
+            "43",
+            "L43",
+            "43rot",
+            "L42",
+            "22",
+            "21a",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "46",
+              "hut": "H157532100",
+              "minutes": 35
+            }
+          ]
+        },
+        {
+          "label": "Direkt über Hochsöll",
+          "path": [
+            "L20",
+            "L22",
+            "22",
+            "Rigi",
+            "Kraft",
+            "40K",
+            "46",
+            "L45",
+            "43",
+            "L42",
+            "22",
+            "21a",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "46",
+              "hut": "H157532100",
+              "minutes": 25
+            }
+          ]
+        },
+        {
+          "label": "Gipfel & Rigi",
+          "path": [
+            "L20",
+            "L22",
+            "22",
+            "21a",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "L22",
+              "hut": "H138647958",
+              "minutes": 25
+            }
+          ]
+        },
+        {
+          "label": "Lokal",
+          "path": [
+            "L20",
+            "L24",
+            "24a",
+            "20a"
+          ],
+          "breaks": []
+        },
+        {
+          "label": "Black Eagle + Rückweg",
+          "path": [
+            "L20",
+            "L22",
+            "22",
+            "Rigi",
+            "Kraft",
+            "40K",
+            "46",
+            "L45",
+            "43",
+            "L42",
+            "42",
+            "43",
+            "L42",
+            "22",
+            "21a",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "46",
+              "hut": "H157532100",
+              "minutes": 25
+            }
+          ],
+          "expert": true
+        }
+      ],
+      "black": "Nur bei guter Sicht und Freigabe. Zusatz ab Hochsöll mit 42 und Schwarz 42 zurück über Rot 43. Leichter ab Hochsöll über Lift 43 und Blau 43a. Als Variante vor Tourbeginn wählen.",
+      "minLifts": 7,
+      "gates": {
+        "L42": "12:45"
+      }
+    },
+    {
+      "id": "south",
+      "date": "2027-01-06",
+      "title": "Brixen & Westendorf",
+      "tag": "Süden",
+      "base": "Brixen",
+      "start": "08:25",
+      "by": "14:25",
+      "color": "#b84b15",
+      "brief": "Ab Hopfgarten per Auto oder Taxi zur SkiWeltbahn in Brixen. Früh Schluss für die Pause vor Söll. KiWest bleibt in der SkiWelt. Keinen Shuttle nehmen. Bei Wartezeit 114 und die Wiederholung des Lifts 119 auslassen.",
+      "rescue": "Bis 11:30 am Fleiding entscheiden. Im Zweifel 117a zur 111, dann 112. Vor 13:00 an der Choralmbahn sein. Bei Ausfall im Tal Taxi nach Brixen organisieren, ab KiWest kein Wechsel ins Nachbargebiet.",
+      "options": [
+        {
+          "label": "Gampenkogel & KiWest",
+          "path": [
+            "L11",
+            "Chor",
+            "110",
+            "Hollern",
+            "110b",
+            "L110",
+            "L111",
+            "114",
+            "L114",
+            "111",
+            "117",
+            "L117",
+            "118a",
+            "L119",
+            "119",
+            "L119",
+            "120",
+            "L120",
+            "119a",
+            "L118",
+            "117a",
+            "111T",
+            "L112",
+            "11",
+            "L18",
+            "L12"
+          ],
+          "breaks": [
+            {
+              "after": "L111",
+              "hut": "H110366600",
+              "minutes": 30
+            }
+          ]
+        },
+        {
+          "label": "Westendorf & KiWest",
+          "path": [
+            "L11",
+            "Chor",
+            "110",
+            "Hollern",
+            "110b",
+            "L110",
+            "L111",
+            "114",
+            "L114",
+            "111",
+            "117",
+            "L117",
+            "118a",
+            "L119",
+            "120",
+            "L120",
+            "119a",
+            "L118",
+            "117a",
+            "111T",
+            "L112",
+            "11",
+            "L18",
+            "L12"
+          ],
+          "breaks": [
+            {
+              "after": "L111",
+              "hut": "H110366600",
+              "minutes": 30
+            }
+          ]
+        },
+        {
+          "label": "Über die Hollern",
+          "path": [
+            "L11",
+            "Chor",
+            "110",
+            "110a",
+            "L110",
+            "L111",
+            "111",
+            "117",
+            "L117",
+            "Fleiding",
+            "111T",
+            "L112",
+            "11",
+            "L18",
+            "L12"
+          ],
+          "breaks": [
+            {
+              "after": "L111",
+              "hut": "H110366600",
+              "minutes": 30
+            }
+          ]
+        },
+        {
+          "label": "Fleiding & KiWest",
+          "path": [
+            "L11",
+            "Chor",
+            "111",
+            "117",
+            "L117",
+            "118a",
+            "L119",
+            "120",
+            "L120",
+            "119a",
+            "L118",
+            "117a",
+            "111T",
+            "L112",
+            "11",
+            "L18",
+            "L12"
+          ],
+          "breaks": [
+            {
+              "after": "L112",
+              "hut": "H2086197802",
+              "minutes": 25
+            }
+          ]
+        },
+        {
+          "label": "Direkt durch die Windau",
+          "path": [
+            "L11",
+            "Chor",
+            "111",
+            "111M",
+            "111T",
+            "L112",
+            "11",
+            "L18",
+            "L12"
+          ],
+          "breaks": [
+            {
+              "after": "L112",
+              "hut": "H2086197802",
+              "minutes": 20
+            }
+          ]
+        },
+        {
+          "label": "Nur Nordseite",
+          "path": [
+            "L1",
+            "L3",
+            "3",
+            "L3",
+            "6a",
+            "L6",
+            "6",
+            "1b"
+          ],
+          "breaks": [
+            {
+              "after": "L1",
+              "hut": "H4693223803",
+              "minutes": 25
+            }
+          ]
+        }
+      ],
+      "minLifts": 7,
+      "gates": {
+        "L117": "11:30",
+        "L112": "13:00"
+      }
+    },
+    {
+      "id": "night",
+      "date": "2027-01-06",
+      "title": "Flutlicht in Söll",
+      "tag": "Nachtski",
+      "base": "Söll",
+      "start": "18:30",
+      "by": "21:00",
+      "color": "#6744b3",
+      "brief": "Separater Transfer Hopfgarten – Talstation Hexenwasser per Auto oder Taxi. Abendticket ab 18 Uhr an der Kassa. Mi–Sa 18:30–21:30 Uhr, Talabfahrt erst ab 19 Uhr. Ausschließlich beleuchteten, freigegebenen Spuren folgen.",
+      "rescue": "Bis 20:15 letzte Auffahrt einplanen. Ab Hochsöll nur freigegebene 40a nehmen. Alternativ Talfahrt bei der 40 vorab bestätigen. Ohne Nachtski-Freigabe auslassen.",
+      "options": [
+        {
+          "label": "Zwei Flutlichtrunden",
+          "path": [
+            "L40",
+            "Stöckl",
+            "L45",
+            "43",
+            "40a",
+            "L40",
+            "Stöckl",
+            "L45",
+            "45",
+            "L47",
+            "47",
+            "40a"
+          ],
+          "breaks": [
+            {
+              "after": "45",
+              "hut": "H157532100",
+              "minutes": 15
+            }
+          ]
+        },
+        {
+          "label": "Alle drei Bahnen",
+          "path": [
+            "L40",
+            "Stöckl",
+            "L45",
+            "45",
+            "L47",
+            "47",
+            "40a"
+          ],
+          "breaks": [
+            {
+              "after": "45",
+              "hut": "H157532100",
+              "minutes": 20
+            }
+          ]
+        },
+        {
+          "label": "Nur Hexen6er",
+          "path": [
+            "L40",
+            "Stöckl",
+            "L45",
+            "43",
+            "40a"
+          ],
+          "breaks": [
+            {
+              "after": "Stöckl",
+              "hut": "H157532100",
+              "minutes": 20
+            }
+          ]
+        },
+        {
+          "label": "Hans im Glück",
+          "path": [
+            "L40",
+            "Stöckl",
+            "L47",
+            "47",
+            "40a"
+          ],
+          "breaks": [
+            {
+              "after": "Stöckl",
+              "hut": "H157532100",
+              "minutes": 20
+            }
+          ]
+        }
+      ],
+      "minLifts": 5,
+      "gates": {
+        "L47": "20:15",
+        "L45": "20:15"
+      }
+    },
+    {
+      "id": "safari",
+      "date": "2027-01-07",
+      "title": "Große Ski-Safari",
+      "tag": "Höhepunkt",
+      "base": "Hopfgarten",
+      "start": "08:10",
+      "by": "15:20",
+      "color": "#bc3048",
+      "brief": "Vom Salvenberg bis zum Hartkaiser. Vor dem Start alle Verbindungen bis Ellmau und zurück bestätigen. Orientiere dich abschnittsweise an der orangen und grünen SkiWelt Tour. Keine Fahrt nach Kitzbühel.",
+      "rescue": "Bei Verzögerung am Zinsberg Schleife 7 / Lift 7 auslassen. Am Eiberg nach 11:15 direkt 71a → 71 → Lift 71. Aualm bis 13:00, Kälbersalvenbahn bis 14:15 erreichen. Ab Joch kürzer über 2a → 3 → 2a zum Lift 2. Bei Sperre in Ellmau über blau 80, in Brixen über 6 → 1b ins Tal, sofern frei. Taxi nach Hopfgarten.",
+      "options": [
+        {
+          "label": "Filzboden bis Hartkaiser",
+          "path": [
+            "L20",
+            "L24",
+            "24-25",
+            "25a",
+            "L25",
+            "2",
+            "L8",
+            "L3",
+            "3",
+            "L3",
+            "7",
+            "L7",
+            "6a",
+            "L6",
+            "70",
+            "69V",
+            "69",
+            "L69",
+            "97-99",
+            "98b",
+            "98unten",
+            "L98",
+            "97b",
+            "L97",
+            "99",
+            "L99",
+            "99c",
+            "L67",
+            "71a",
+            "71",
+            "L71",
+            "6",
+            "1b",
+            "L1",
+            "2aEnde",
+            "L2",
+            "25oben",
+            "24heim",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "L8",
+              "hut": "H4693223803",
+              "minutes": 10
+            },
+            {
+              "after": "L98",
+              "hut": "H317995994",
+              "minutes": 30
+            }
+          ]
+        },
+        {
+          "label": "Zinsberg bis Hartkaiser",
+          "path": [
+            "L20",
+            "L24",
+            "24-25",
+            "25a",
+            "L25",
+            "2",
+            "L8",
+            "L3",
+            "3",
+            "L3",
+            "6a",
+            "L6",
+            "70",
+            "69V",
+            "69",
+            "L69",
+            "97-99",
+            "98b",
+            "98unten",
+            "L98",
+            "97b",
+            "L97",
+            "99",
+            "L99",
+            "99c",
+            "L67",
+            "71a",
+            "71",
+            "L71",
+            "6",
+            "1b",
+            "L1",
+            "2aEnde",
+            "L2",
+            "25oben",
+            "24heim",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "L8",
+              "hut": "H4693223803",
+              "minutes": 10
+            },
+            {
+              "after": "L98",
+              "hut": "H317995994",
+              "minutes": 30
+            }
+          ]
+        },
+        {
+          "label": "Hartkaiser & Brixen Tal",
+          "path": [
+            "L20",
+            "L24",
+            "24-25",
+            "25a",
+            "L25",
+            "2",
+            "L8",
+            "L3",
+            "6a",
+            "L6",
+            "70",
+            "69V",
+            "69",
+            "L69",
+            "97-99",
+            "98b",
+            "98unten",
+            "L98",
+            "97b",
+            "L97",
+            "99",
+            "L99",
+            "99c",
+            "L67",
+            "71a",
+            "71",
+            "L71",
+            "6",
+            "1b",
+            "L1",
+            "2aEnde",
+            "L2",
+            "25oben",
+            "24heim",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "L8",
+              "hut": "H4693223803",
+              "minutes": 10
+            },
+            {
+              "after": "L98",
+              "hut": "H317995994",
+              "minutes": 30
+            }
+          ]
+        },
+        {
+          "label": "Hartkaiser ohne Tal",
+          "path": [
+            "L20",
+            "L24",
+            "24-25",
+            "25a",
+            "L25",
+            "2",
+            "L8",
+            "L3",
+            "6a",
+            "L6",
+            "70",
+            "69V",
+            "69",
+            "L69",
+            "97-99",
+            "98b",
+            "98unten",
+            "L98",
+            "97b",
+            "L97",
+            "99",
+            "L99",
+            "99c",
+            "L67",
+            "71a",
+            "71",
+            "L71",
+            "2a",
+            "3unten",
+            "2aEnde",
+            "L2",
+            "25oben",
+            "24heim",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "L98",
+              "hut": "H317995994",
+              "minutes": 25
+            }
+          ]
+        },
+        {
+          "label": "Wende am Eiberg",
+          "path": [
+            "L20",
+            "L24",
+            "24-25",
+            "25a",
+            "L25",
+            "2",
+            "L8",
+            "L3",
+            "6a",
+            "L6",
+            "70",
+            "69V",
+            "69",
+            "L69",
+            "71a",
+            "71",
+            "L71",
+            "6",
+            "1b",
+            "L1",
+            "2aEnde",
+            "L2",
+            "25oben",
+            "24heim",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "71",
+              "hut": "H156140540",
+              "minutes": 30
+            }
+          ]
+        },
+        {
+          "label": "Über den Osthang",
+          "path": [
+            "L20",
+            "L24",
+            "24-25",
+            "25a",
+            "L25",
+            "2",
+            "L8",
+            "L3",
+            "6a",
+            "L6",
+            "65a",
+            "L67",
+            "71a",
+            "71",
+            "L71",
+            "2a",
+            "3unten",
+            "2aEnde",
+            "L2",
+            "25oben",
+            "24heim",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "71",
+              "hut": "H156140540",
+              "minutes": 25
+            }
+          ]
+        },
+        {
+          "label": "Filzboden & Aualm",
+          "path": [
+            "L20",
+            "L24",
+            "24-25",
+            "25a",
+            "L25",
+            "2",
+            "L8",
+            "L3",
+            "3",
+            "L3",
+            "7",
+            "L7",
+            "72",
+            "71",
+            "L71",
+            "6",
+            "1b",
+            "L1",
+            "2aEnde",
+            "L2",
+            "25oben",
+            "24heim",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "L8",
+              "hut": "H4693223803",
+              "minutes": 10
+            },
+            {
+              "after": "71",
+              "hut": "H156140540",
+              "minutes": 30
+            }
+          ]
+        },
+        {
+          "label": "Wende am Joch",
+          "path": [
+            "L20",
+            "L24",
+            "24-25",
+            "25a",
+            "L25",
+            "2",
+            "L8",
+            "L3",
+            "6a",
+            "L6",
+            "6",
+            "1b",
+            "L1",
+            "2aEnde",
+            "L2",
+            "25oben",
+            "24heim",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "L1",
+              "hut": "H4693223803",
+              "minutes": 20
+            }
+          ]
+        },
+        {
+          "label": "Nur Salvenberg",
+          "path": [
+            "L20",
+            "L22",
+            "22",
+            "21a",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "L22",
+              "hut": "H138647958",
+              "minutes": 20
+            }
+          ]
+        }
+      ],
+      "minLifts": 13,
+      "gates": {
+        "97-99": "11:15",
+        "L71": "13:00",
+        "L2": "14:15"
+      }
+    },
+    {
+      "id": "east",
+      "date": "2027-01-08",
+      "title": "Von Going bis Scheffau",
+      "tag": "Osten",
+      "base": "Ellmau",
+      "start": "08:05",
+      "by": "15:10",
+      "color": "#2459bc",
+      "brief": "Auto oder Taxi von Hopfgarten zur Hartkaiserbahn, kurzer Fußwechsel zum Hausberglift. Erst Astberg, dann Hartkaiser. Bei Wartezeiten die 100b-Schleife oder die Wiederholung der 99 streichen.",
+      "rescue": "Spätestens 12:30 am Tanzboden entscheiden. Bei wenig Zeit 96c → Lift 96 → 80. Aus Scheffau vor 13:30 zum Eiberg. Bei Sperre 98 oder 67 Personal nach gesicherter Talroute fragen und Taxi nach Ellmau nutzen.",
+      "options": [
+        {
+          "label": "Sonnenlift & Eiberg",
+          "path": [
+            "L90",
+            "100d",
+            "100",
+            "L100",
+            "100b",
+            "L100",
+            "102",
+            "L102",
+            "90",
+            "L80",
+            "91",
+            "L91",
+            "96a",
+            "L96",
+            "98a",
+            "L98",
+            "97",
+            "97Ende",
+            "L97",
+            "99",
+            "96c",
+            "L96",
+            "97b",
+            "L97",
+            "99",
+            "L99",
+            "99c",
+            "L64",
+            "64",
+            "L67",
+            "67",
+            "L67",
+            "97-99",
+            "98b",
+            "98unten",
+            "L98",
+            "80"
+          ],
+          "breaks": [
+            {
+              "after": "L100",
+              "hut": "H183541743",
+              "minutes": 15
+            },
+            {
+              "after": "L80",
+              "hut": "H317995994",
+              "minutes": 25
+            }
+          ]
+        },
+        {
+          "label": "Astberg bis Eiberg",
+          "path": [
+            "L90",
+            "100d",
+            "100",
+            "L100",
+            "100b",
+            "L100",
+            "102",
+            "L102",
+            "90",
+            "L80",
+            "91",
+            "L91",
+            "96a",
+            "L96",
+            "98a",
+            "L98",
+            "97",
+            "97Ende",
+            "L97",
+            "99",
+            "L99",
+            "99c",
+            "L64",
+            "64",
+            "L67",
+            "67",
+            "L67",
+            "97-99",
+            "98b",
+            "98unten",
+            "L98",
+            "80"
+          ],
+          "breaks": [
+            {
+              "after": "L100",
+              "hut": "H183541743",
+              "minutes": 15
+            },
+            {
+              "after": "L80",
+              "hut": "H317995994",
+              "minutes": 35
+            }
+          ]
+        },
+        {
+          "label": "Mit Sonnenlift blau",
+          "path": [
+            "L90",
+            "100d",
+            "100",
+            "L100",
+            "102a",
+            "L102",
+            "90",
+            "L80",
+            "91",
+            "L91",
+            "96a",
+            "L96",
+            "98a",
+            "L98",
+            "97",
+            "97Ende",
+            "L97",
+            "99",
+            "96c",
+            "L96",
+            "80"
+          ],
+          "breaks": [
+            {
+              "after": "L80",
+              "hut": "H317995994",
+              "minutes": 35
+            }
+          ]
+        },
+        {
+          "label": "Ohne Going",
+          "path": [
+            "L80",
+            "91",
+            "L91",
+            "96a",
+            "L96",
+            "98a",
+            "L98",
+            "97",
+            "97Ende",
+            "L97",
+            "99",
+            "L99",
+            "99c",
+            "L64",
+            "64",
+            "L67",
+            "67",
+            "L67",
+            "97-99",
+            "98b",
+            "98unten",
+            "L98",
+            "80"
+          ],
+          "breaks": [
+            {
+              "after": "L80",
+              "hut": "H317995994",
+              "minutes": 25
+            }
+          ]
+        },
+        {
+          "label": "Zurück am Hartkaiser",
+          "path": [
+            "L90",
+            "100d",
+            "100",
+            "L100",
+            "102a",
+            "L102",
+            "90",
+            "L80",
+            "91",
+            "L91",
+            "96a",
+            "L96",
+            "80"
+          ],
+          "breaks": [
+            {
+              "after": "L80",
+              "hut": "H317995994",
+              "minutes": 25
+            }
+          ]
+        },
+        {
+          "label": "Ellmau kompakt",
+          "path": [
+            "L80",
+            "91",
+            "L91",
+            "80"
+          ],
+          "breaks": [
+            {
+              "after": "L80",
+              "hut": "H317995994",
+              "minutes": 20
+            }
+          ]
+        }
+      ],
+      "minLifts": 10,
+      "gates": {
+        "L99": "12:30",
+        "L67": "13:30"
+      }
+    },
+    {
+      "id": "departure",
+      "date": "2027-01-09",
+      "title": "Letzte Schwünge",
+      "tag": "Optional",
+      "base": "Hopfgarten",
+      "start": "08:40",
+      "by": "11:30",
+      "color": "#86520c",
+      "brief": "Abfahrt nur bei ausreichender Zeit vor der Heimreise. Gepäck und Check-out vorher regeln.",
+      "rescue": "Spätestens 10:30 zur Mittelstation und auf die rote 20a. Bei Zeitdruck nach der ersten Gondel direkt wieder hinunter. Talfahrt mit Lift 20 vor Ort abklären.",
+      "options": [
+        {
+          "label": "Schernthann",
+          "path": [
+            "L20",
+            "L24",
+            "24a",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "L20",
+              "hut": "H2691431509",
+              "minutes": 15
+            }
+          ]
+        },
+        {
+          "label": "Noch einmal zum Gipfel",
+          "path": [
+            "L20",
+            "L22",
+            "22",
+            "21a",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "L22",
+              "hut": "H138647958",
+              "minutes": 20
+            }
+          ]
+        },
+        {
+          "label": "Rigi & Mittelstation",
+          "path": [
+            "L20",
+            "L21",
+            "21c",
+            "21-Ende",
+            "20a"
+          ],
+          "breaks": [
+            {
+              "after": "L21",
+              "hut": "H125542062",
+              "minutes": 20
+            }
+          ]
+        },
+        {
+          "label": "Direkt ins Tal",
+          "path": [
+            "L20",
+            "20a"
+          ],
+          "breaks": []
+        }
+      ],
+      "minLifts": 2,
+      "gates": {
+        "20a": "10:30"
+      }
+    }
+  ]
+}
