@@ -6,7 +6,7 @@ Ziel ist eine belastbare Planung für den 4.–9. Januar in der SkiWelt. Deutsch
 
 ## Ablauf für den Agenten
 
-1. Aktuellen Stand von `WilhelmOttoKlaus/skiwelt-explorer` auf `main` lesen. Prüfen, dass 1.0 übernommen wurde. Auf einem neuen Branch arbeiten. Vorher mit `node scripts/check.mjs --steps` das Ausgangsprogramm und die Rückwege ausgeben.
+1. Aktuellen Stand von `WilhelmOttoKlaus/skiwelt-explorer` auf `main` lesen. Den aktuell veröffentlichten Stand ab 1.0 verwenden. Auf einem neuen Branch arbeiten. Vorher mit `node scripts/check.mjs --steps` das Ausgangsprogramm und die Rückwege ausgeben.
 2. Quellen unten für jeden Reisetag und gesondert für Mittwochabend vergleichen. Datum, Uhrzeit, Gebiet und Gültigkeit beachten. Den Status von Sonntag weder als verbindliche Öffnung noch pauschal als Sperre für die Woche einsetzen. Bei fehlendem Zugriff die Lücke in der Zusammenfassung nennen. Unbekannte Werte auslassen. Keine Messwerte erfinden.
 3. Nur die folgenden vier Dateien in `data/` bearbeiten. Alle zusammen prüfen und in einem Commit veröffentlichen. `tours.revision` bei jeder Veröffentlichung erhöhen, auch wenn nur die Meldungen wechseln.
 
@@ -57,7 +57,7 @@ UTF-8-JSON, keine Kommentare, keine abschließenden Kommas. Feldnamen und Schlü
       "night": true,
       "nightHours": {"L45": ["18:30", "21:15"]}
     },
-    "2027-01-07": {
+    "2027-01-05": {
       "closed": ["L69", "P399314262"],
       "open": ["L20"],
       "hours": {"L2": ["08:45", "15:30"]},
@@ -115,6 +115,8 @@ Der Agent bewertet Wind, Sicht und Schnee. `mode` in beiden Dateien erlaubt `reg
 
 [tours.json](data/tours.json) enthält `revision` im selben Zeitformat wie `updated` und `days` als geordnete Liste. Jeder der sieben Einträge bleibt erhalten, auch bei einer Absage. Die Reihenfolge und Daten sind fest.
 
+**Aktueller Wochenplan.** Am Dienstag, 05.01., fährt die große Ski-Safari unter der stabilen Programm-ID `west`. Am Donnerstag, 07.01., steht Salve, Itter und Söll unter `safari`. Die Namen der IDs sind historisch. Die Tages-Hauptrunden vom 5. bis 8. Januar enthalten jeweils 30, 60 und 30 Minuten Hüttenpause. Diese Pausen und die frühen Rückfahrten am Mittwoch und Freitag in der Zeitprüfung berücksichtigen. Keine Verschiebung allein aufgrund der ID. Im obigen Wetterbeispiel führt `short` am Freitag ohne zulässige lokale Alternative zum Aussetzen.
+
 | ID | Datum im Januar 2027 | Reguläre Basis |
 |---|---|---|
 | `arrival` | 04 | Hopfgarten |
@@ -135,7 +137,7 @@ Ein gültiges kurzes Alternativobjekt für Hopfgarten ist `{"label":"Direkt ins 
 
 ## Wie die Auswahl entsteht
 
-[engine.js](engine.js) prüft erst alle Varianten, danach plant `optimize` die Woche. Das Verfahren vergleicht Kombinationen der 40 vorbereiteten Runden mit dynamischer Programmierung. Es speichert je Zwischenschritt nur bereits besuchte IDs, die an Folgetagen nochmals vorkommen können. Es durchsucht keine beliebigen Wege außerhalb des Netzes. Der Agent kann Varianten innerhalb dieses Netzes ergänzen. Persönliche Einträge werden nicht vom iPhone abgerufen.
+[engine.js](engine.js) prüft erst alle Varianten, danach plant `optimize` die Woche. Das Verfahren vergleicht Kombinationen der aktuell 33 vorbereiteten Runden mit dynamischer Programmierung. Es speichert je Zwischenschritt nur bereits besuchte IDs, die an Folgetagen nochmals vorkommen können. Es durchsucht keine beliebigen Wege außerhalb des Netzes. Der Agent kann Varianten innerhalb dieses Netzes ergänzen. Persönliche Einträge werden nicht vom iPhone abgerufen.
 
 - Ein Pistenabschnitt kostet im Modell 1 Minute plus aufgerundete Meter / 300. Für eine Bahn gelten 6 Minuten Wechsel- und Wartezeit plus aufgerundete Länge / (60 × Modellgeschwindigkeit). Standard 4,5 m/s, 2,2 m/s bei L8, L21, L43, L90, L100, L102, L118 und L119, 1 m/s bei L12 und L18. **Planungsannahmen**, keine gemessenen Geschwindigkeiten. Bei großem Andrang kürzen.
 - Ohne tagesaktuelle Einzelmeldung verwendet die App ein eigenes Planfenster von 08:45 bis 15:30 mit abweichenden Startgrenzen unter `start`. Es ist kein Betreiberfahrplan. Jede modellierte Bergfahrt samt Wartezeit muss mindestens 30 Minuten vor der verwendeten Grenze enden. Bei bestätigten kürzeren Zeitfenstern unbedingt nachführen oder die Variante sperren. Die Rückwärtsrechnung begrenzt den spätesten Schrittbeginn anhand der Pausen, `by`, Liftfenster und `gates`. Nacht regulär 18:30–21:30, Talabfahrt ab 19 Uhr. Bei geänderter Sonderlage konservativ kürzen oder `night:false` setzen.
@@ -167,4 +169,9 @@ Die Tests aus [TEST_REPORT.md](TEST_REPORT.md) enthalten Erwartungen für den re
 
 `catalog.json` und `hours.json` sind offener Katalog und Planannahmen. `geo.json`, `tracks.json`, `measures.json`, `network.json` und `terrain.webp` enthalten Kartendaten und das gerichtete Netz. Die App verknüpft `id` mit dem Katalog, `parts` mit Linien und Messwerten, `link` mit Verbindungen und `requires` mit zusätzlich benötigten IDs. Bei statischen Änderungen alle Verweise prüfen, die Dateiliste im Service Worker pflegen und dessen Cache-Version erhöhen.
 
-Persönliche Daten bleiben in `skiwelt-personal-v1` mit Version, Ereignissen, Variantenwahl, Alt-Häkchen, eigenen Pisten (`local`) und Notizen. Ein Tourhäkchen verwendet Programm-ID, Netzschlüssel und laufendes Vorkommen, etwa `west:22:1`. Nummern, Tages-IDs und Netzschlüssel niemals für andere Ziele wiederverwenden. Bei geänderter Reihenfolge gleichartiger Wiederholungen die Häkchen am Gerät prüfen. Manuelle Einträge haben eigene UUIDs. Die alten Schlüssel `skiwelt-progress` und `skiwelt-pistes` bleiben unberührt. Keine Site-Daten, persönlichen Exporte oder Benutzer-Caches löschen. Vor dem Update im **Sammler** eine Sicherung in „Dateien“ ablegen.
+Persönliche Daten bleiben in `skiwelt-personal-v1` mit Version, Ereignissen, Variantenwahl, Alt-Häkchen, eigenen Pisten (`local`) und Notizen. Ein Tourhäkchen verwendet Programm-ID, Netzschlüssel und laufendes Vorkommen, etwa `safari:22:1`. Nummern, Tages-IDs und Netzschlüssel niemals für andere Ziele wiederverwenden. Bei geänderter Reihenfolge gleichartiger Wiederholungen die Häkchen am Gerät prüfen. Manuelle Einträge haben eigene UUIDs. Die alten Schlüssel `skiwelt-progress` und `skiwelt-pistes` bleiben unberührt. Keine Site-Daten, persönlichen Exporte oder Benutzer-Caches löschen. Vor dem Update im **Sammler** eine Sicherung in „Dateien“ ablegen.
+
+
+## GPS und Versionswechsel ab 1.1
+
+Die geplante Prüfung am 03.01.2027 betrifft weiterhin nur die vier genannten Datendateien. Standort und Aufnahmen sind für den Agenten nicht erforderlich. Weder persönliche GPX-Dateien noch GPS-JSON, Screenshots persönlicher Verläufe oder Daten aus IndexedDB einchecken. GPS bleibt in `skiwelt-tracks-v1`, abgeleitete Häkchen werden mit dem aktuellen Plan lokal abgeglichen. Der statische Cache `skiwelt-app-1.1.0` enthält die Tracker-Module. Bei einem reinen Planupdate diesen Cache und die beiden persönlichen Speicher unberührt lassen. Vor einem Programmupdate zusätzlich im Tracker **Alle als JSON sichern**. Nach dem Wechsel die Etappenzuordnung prüfen. Ein früheres Programm ohne GPS-Oberfläche nutzt die lokale GPS-Datenbank nicht.

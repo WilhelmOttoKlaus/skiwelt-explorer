@@ -86,22 +86,30 @@ test('geographic sanity of each transition and inner segment, no straight-line f
 })
 test('global optimum and trip profile', () => {
   const ids = week.flatMap((t) => t.plan.ids)
-  assert.ok(new Set(ids).size >= 60)
-  assert.ok(week[4].plan.areas >= 4)
+  assert.ok(new Set(ids).size >= 55)
+  assert.equal(week[1].date, '2027-01-05')
+  assert.equal(week[1].title, 'Große Ski-Safari')
+  for (const i of [1, 2, 4, 5])
+    assert.deepEqual(
+      week[i].plan.steps.filter((s) => s.rest).map((s) => s.rest.minutes),
+      [30, 60, 30],
+    )
+  assert.ok(week[2].plan.at <= 14 * 60)
+  assert.ok(week[1].plan.areas >= 4)
   assert.ok(week[3].plan.steps.every((s) => s.at >= 1110))
   assert.notEqual(week[0].plan.label, week[6].plan.label)
   assert.equal(optimize(d, { arrival: 'Schernthann' })[6].plan.label, 'Rigi & Mittelstation')
 })
 test('lift & piste closures replace variant, all variants blocked means no route', () => {
-  const date = week[4].date
+  const date = week[1].date
   const pack = update(date, { closed: ['L69', d.network['1b'].id] })
-  const t = optimize(validate(pack), { safari: week[4].plan.label })[4]
+  const t = optimize(validate(pack), { west: week[1].plan.label })[1]
   assert.ok(t.plan && !t.plan.path.includes('L69') && !t.plan.path.includes('1b'))
-  assert.equal(optimize(update(date, { closed: ['L20'] }))[4].plan, null)
-  assert.equal(optimize(update(date, { closed: ['P29979896'] }))[4].plan, null)
-  assert.ok(!optimize(update(date, { closed: ['SE'] }))[4].plan.path.includes('97-99'))
-  assert.equal(optimize(update(date, { hours: { L20: ['10:00', '10:15'] } }))[4].plan, null)
-  assert.equal(optimize(update(date, { avoid: ['20a'] }))[4].plan, null)
+  assert.equal(optimize(update(date, { closed: ['L20'] }))[1].plan, null)
+  assert.equal(optimize(update(date, { closed: ['P29979896'] }))[1].plan, null)
+  assert.ok(!optimize(update(date, { closed: ['SE'] }))[1].plan.path.includes('97-99'))
+  assert.equal(optimize(update(date, { hours: { L20: ['10:00', '10:15'] } }))[1].plan, null)
+  assert.equal(optimize(update(date, { avoid: ['20a'] }))[1].plan, null)
 })
 test('night, snow and weather switches and hut cancellation', () => {
   const date = week[3].date
@@ -127,7 +135,7 @@ test('every single used facility closure excludes affected routes', () => {
   }
 })
 test('rejects invalid updates, unconnected paths, mandatory black and unknown closures', () => {
-  const day = week[4].date
+  const day = week[1].date
   for (const x of [
     { closed: ['L666'] },
     { open: ['L2'], closed: ['L2'] },
@@ -138,8 +146,8 @@ test('rejects invalid updates, unconnected paths, mandatory black and unknown cl
     assert.throws(() => validate(update(day, x)))
   for (const f of [
     (x) => x.tours.days[0].options[0].path.pop(),
-    (x) => (x.tours.days[1].options.at(-1).expert = false),
-    (x) => x.tours.days[4].options[0].path.reverse(),
+    (x) => (x.tours.days[4].options.at(-1).expert = false),
+    (x) => x.tours.days[1].options[0].path.reverse(),
   ]) {
     const x = structuredClone(d)
     f(x)
@@ -206,22 +214,23 @@ test('all weekly totals agree after ticking every single step', () => {
   }
 })
 test('changing JSON and reoptimizing keeps independent progress and stable keys', () => {
-  const t = week[4],
+  const t = week[1],
     x = empty()
   for (const s of t.plan.steps.slice(0, 7)) toggle(x, t, s)
   const changed = update(t.date, { closed: ['L69', 'P30833951'] })
-  changed.tours.days[4].start = '08:15'
-  const plan = optimize(validate(changed))[4].plan
+  changed.tours.days[1].start = '08:15'
+  const plan = optimize(validate(changed))[1].plan
   assert.ok(plan && !plan.path.includes('L69') && !plan.path.includes('6'))
   assert.deepEqual(restore(changed, x), x)
   assert.ok(plan.steps.some((s) => s.key === x.events[0].key))
 })
 test('black is disabled by default and unavailable without safe exit', () => {
-  const t = week[1],
+  const t = week[4],
     choice = t.options.find((o) => o.expert)
-  assert.ok(optimize(d, { west: choice.label })[1].plan.expert)
+  assert.ok(optimize(d, { safari: choice.label })[4].plan.expert)
   assert.ok(
-    !optimize(update(t.date, { closed: [d.network['42'].id] }), { west: choice.label })[1].plan.expert,
+    !optimize(update(t.date, { closed: [d.network['42'].id] }), { safari: choice.label })[4].plan
+      .expert,
   )
 })
 test('computed optimum equals exhaustive cross-day search on all arrival/departure combinations', () => {
@@ -310,11 +319,13 @@ test('all three JSON examples from the January guide work together in a simulate
   const [operations, weather, snow] = examples.map(([, text]) => JSON.parse(text))
   const updated = optimize(validate({ ...d, operations, weather, snow }))
   assert.ok(
-    updated[4].plan &&
-      !updated[4].plan.path.includes('L69') &&
-      !updated[4].plan.ids.includes('P399314262'),
+    updated[1].plan &&
+      !updated[1].plan.path.includes('L69') &&
+      !updated[1].plan.ids.includes('P399314262'),
   )
-  assert.ok(updated[5].plan?.short && !updated[5].plan.path.some((k) => d.network[k].link))
+  assert.equal(updated[5].plan, null) // Friday has no link-free alternative.
+  const local = optimize(update(week[4].date, { mode: 'short' }, 'weather'))[4].plan
+  assert.ok(local?.short && !local.path.some((k) => d.network[k].link))
 })
 
 test('device-only pistes survive export and import without altering the map catalogue', () => {

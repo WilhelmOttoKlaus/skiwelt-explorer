@@ -1,91 +1,70 @@
-# Prüfbericht für SkiWelt Explorer 1.0
+# Prüfbericht für SkiWelt Explorer 1.1
 
-Stand 16.12.2026 MEZ · Ausgangsversion [0.4, Commit 967c8b3](https://github.com/WilhelmOttoKlaus/skiwelt-explorer/tree/967c8b391b9d3d394b65ba3556a409917f8d447a) · Linux in der Cloud. Es wurden ausschließlich lokale Testprofile und Testkopien verwendet. Das iPhone des Reisenden war nicht verbunden.
+17. Dezember 2026 · Ausgangspunkt ist [main mit der verschobenen Ski-Safari](https://github.com/WilhelmOttoKlaus/skiwelt-explorer/tree/b0c3375abb6d13c6cbc620f1b18a5ae5ca161094). [Früherer Prüfbericht zu 1.0](https://github.com/WilhelmOttoKlaus/skiwelt-explorer/blob/b0c3375abb6d13c6cbc620f1b18a5ae5ca161094/TEST_REPORT.md).
 
-## Ergebnis
+**36 automatisierte Node-Tests bestanden.** Hinzu kommen Planprüfung, Datenprüfung und Browserabläufe mit Chromium und WebKit. Alle Aufnahmen sind synthetisch. Es stand kein physisches iPhone und keine Apple Watch zur Verfügung.
 
-| Prüfung | Beobachtung |
+## Was tatsächlich ausgeführt wurde
+
+| Bereich | Ergebnis |
 |---|---|
-| HTTPS, vollständige GET-Anfragen | [www.skiwelt.at](https://www.skiwelt.at/), [skimap.skiwelt.at](https://skimap.skiwelt.at/) und [map.skiwelt.at](https://map.skiwelt.at/) jeweils HTTP 200 mit Inhalt. Auch die beiden Verzeichnisse unter `/de/suche.html` bzw. `/de/` waren lesbar. |
-| Offener Katalog | 178 Pisten und Varianten, 79 Lifte, 81 Einkehrziele mit je mindestens einer OSM-Referenz und Geometrie. Eigene Auswahl und Messungen. |
-| Node.js | **22 bestanden, 0 fehlgeschlagen, 0 übersprungen** |
-| Planprüfung | 7 Programme, 40 Varianten, 127 gerichtete Netzschritte zur Auswahl. Im regulären Stand 152 Schritte im gewählten Wochenplan. Alle Varianten kehren im Modell zum Ausgangspunkt zurück und erfüllen die Zeitpuffer. |
-| Ergebnis der Wochenauswahl | 64 verschiedene Pisten-IDs, 112.279 m und 22.728 Hm geschätzte Abfahrt einschließlich optionaler Touren. Keine schwarze Pflichtpiste. |
-| Browser | Chromium 156.0.8078.79 und Playwright-WebKit 26.5, Build 2336. Beide Testfolgen einschließlich Upgrade, Offline-Neustart und Cache-Wechsel bestanden. |
-| GitHub Pages | Pages-API meldete `built`, Quelle `main` und `/`, bisherige veröffentlichte Startseite entsprach dem Ausgangsstand. Lokale Prüfung im identischen Unterpfad `/skiwelt-explorer/`. Keine Veröffentlichung von 1.0 während dieser Tests. |
+| Reiseplan | 7 Programme, 33 Varianten, 127 gerichtete Netzschritte, 125 Schritte in der gewählten Woche. Große Ski-Safari am Dienstag, 05.01. Die vier Tages-Hauptrunden vom 05. bis 08.01. enthalten je 30, 60 und 30 Minuten Pause. |
+| Daten | 178 Pisten, 79 Lifte, 81 Hütten und 120 Kartenabschnitte geprüft. 55 verschiedene Pisten-IDs im regulären Wochenplan, 95.892 m und 19.538 Hm geschätzte Abfahrt. Größter Übergang rund 171 m, größte Distanz einer Pause zum Linienende rund 118 m. Das belegt keine befahrbare Verbindung. |
+| [22 Kernprüfungen](tests/core.test.js) | Planung, Sperren, Wetter, Schnee, Nachtbetrieb, gesperrte Hütten, schwarze Wahlvariante, Rückkehrpuffer, ungültige Daten, Deduplizierung, Migration, frühere Sicherungen, eigene Pisten, Manifest und Icons. |
+| [14 GPS-Prüfungen](tests/gps.test.js) | Distanz, Höhenmeter, Geschwindigkeit, Lift, Abfahrt, Wiederholung, Gegenrichtung, Kreuzungen, parallele und gemeinsame Abschnitte, Einzelfix, Teilstrecke, Sprung, Genauigkeit, Drift, Pause, Aufenthalt bei einer Hütte, Transfer, Fußweg, unbekannte Bewegung, Messlücken, Korrekturen und JSON-Wiederherstellung. |
+| Browser | Chromium 156.0.8078.79 und Playwright-WebKit Build 2336 unter Linux. Touch-Ansichten bei 320×568, 375×667, 390×844, 430×932, 844×390 und 1280×800 CSS-Pixeln auf horizontalen Überlauf geprüft. |
+| Speicherung und Netz | Echte lokale IndexedDB, Service Worker, Cache Storage, Datei-Downloads und Datei-Importe auf einer wegwerfbaren Testkopie im Unterverzeichnis `/skiwelt-explorer/`. In den beobachteten App-Anfragen nur lokale Abrufe. Keine Uploads oder externen Kartenanfragen. |
 
-## Was wurde geprüft?
+Sechs bisherige Tests schlugen schon auf dem unveränderten Ausgangsstand fehl. Die alte Wochenzahl, die Zuordnung der Safari und der schwarzen Option sowie das Wetterbeispiel für Freitag passten nicht mehr zur aktualisierten Tourendatei. Die Prüfungen und das Datum des Safari-Beispiels wurden angepasst. Bei `short` am Freitag bleibt aktuell keine zulässige lokale Alternative. Ein zusätzlicher Test prüft die verkürzte lokale Runde am Donnerstag. Die Dateien in `data/` sind gegenüber dem genannten Ausgangspunkt unverändert.
 
-### Daten, Geografie und Reiseprogramm
+## Wie aussagekräftig ist die Erkennung?
 
-- Katalog und Anzeigegeometrien mit [derive.py](scripts/derive.py) aus 338 Gruppen von OSM-Elementen und dem Copernicus-Raster im Arbeitsverzeichnis erzeugt. [Lokale Prüfung](scripts/audit.py) auf OSM-Referenzen, zulässige Felder, Schlüssel, Anzeigegeometrien, 120 Kartenabschnitte mit Messwerten, Lizenzhinweise und Netzbezüge. Kein Zugriff auf vollständige Betreiberlisten im veröffentlichten Prüfprogramm. Grenzen siehe [SOURCES.md](SOURCES.md).
-- [Kernprüfungen](tests/core.test.js) auf Datentypen, IDs, plausible Koordinatengrenzen, vorhandene Geometrie, aufeinanderfolgende Start- und Endknoten, zugelassene Nachtkanten, Rückkehr zur Basis, eindeutige Schritte, zulässige Zeitfenster und 30 Minuten Reserve nach modelliertem Liftende bis zur jeweiligen Plangrenze bzw. zum gemeldeten Schluss. Die Söll-Talabfahrt beginnt im Modell frühestens um 19 Uhr.
-- Alle Übergänge der 40 Varianten einschließlich der Teilstücke auf Abstände geprüft. Maximal ungefähr **171 m** bei einer Prüfschwelle von 180 m. Alle vorgeschlagenen Pausen haben einen Kartenpunkt, höchstens rund **100 m** Luftlinie vom jeweiligen Linienende bei einer Prüfschwelle von 120 m. Diese Grenzen dienen der Fehlererkennung. Die Prüfung belegt keine direkte fußläufige oder fahrbare Verbindung.
-- Die gewählte Safari deckt mindestens vier Katalogregionen ab. Die Prüfung variiert die Anreise und beobachtet die Auswirkung auf die Abreise. Alle Kombinationen für An- und Abreise wurden bei festen Zwischentagen gegen die Bewertungsfunktion geprüft. Die Optimierung betrachtet nur das vorbereitete Variantennetz. Kein Nachweis eines Optimums über alle denkbaren Wege im Skigebiet.
+[Der Generator](tests/traces.js) setzt künstliche Zwischenpunkte auf die erste OSM-Linie jedes Katalogeintrags und simuliert Richtung, Höhe und Tempo. Er verwendet absichtlich dieselbe Kartengrundlage wie die Erkennung. Die Messgröße ist eine sichere Zuordnung zur erwarteten ID in mindestens einem Abschnitt des Durchlaufs.
 
-### Simulierte Einschränkungen
+| Idealer Verlauf | Sicher zugeordnet | Ohne sichere Zuordnung |
+|---|---:|---:|
+| Piste oder Variante | 163 von 178 | 15 |
+| Lift | 72 von 79 | 7 |
 
-Alle Fälle wurden in Testdaten erzeugt. Die ausgelieferten Wetter-, Schnee- und Betriebsdateien enthalten keine dieser Meldungen.
+Unter diesen kontrollierten Bedingungen gab es keine sichere Zuordnung zu einer falschen ID. **Diese Zahlen sind keine Trefferquote im Skigebiet.** Reale Linien können abweichen, eine Piste kann mehrere Verläufe haben. Die Simulation bildet Abschattung, niedrige Abtastraten, Stopps, wechselnde Schneegrenzen und Sensorfehler nur teilweise ab. Bei benachbarten Abfahrten und Teilstrecken ist mit offenen oder falschen Zuordnungen zu rechnen.
 
-| Eingriff | Erwartetes und beobachtetes Verhalten |
-|---|---|
-| Safari mit gesperrtem L69 | Browser wechselt von „Filzboden bis Hartkaiser“ auf „Filzboden & Aualm“. |
-| L69 und Piste 1b gesperrt | Die Kernprüfung findet eine Variante ohne beide Abschnitte, auch bei zuvor gewählter großer Safari. |
-| L69 und P29979896 (20a) gesperrt | Die Safari wird ausgesetzt. Auch ein alleiniger Ausfall von L20 oder eine Sperre aller Wege über 20a lässt keine gültige Runde ab Hopfgarten übrig. |
-| Verkürztes Zeitfenster L20, gesperrte Verbindung SE oder einzelner gerichteter Weg | Unmögliche Varianten scheiden aus. Jede in einer Runde verwendete Anlage und jede zugeordnete Piste wurde zusätzlich einzeln als gesperrt simuliert. |
-| Kein Nachtbetrieb | Abend ausgesetzt, Tag ab Brixen bleibt planbar. |
-| Schlechte Sicht, Schneewarnung, geschlossene Hütte | Lokale Runde, Aussetzen bzw. Entfall der betroffenen Einkehr. |
-| Schwarz gewählt, danach Sperre der schwarzen Piste | Automatisch auf zulässige Alternative zurückgefallen. |
-| Unbekannte ID, widersprüchlicher Status, falscher Zeittyp, falscher Schlüssel, verdrehte Wegfolge oder fehlende Rückkehr | Validierung lehnt die betroffenen Daten ab. Bei einer fehlerhaften Betriebsdatei im Browser wird gewarnt. |
-| Vier geänderte JSON-Dateien | Browser zeigt die Ersatzroute, 08:12 als neuen Start, 16 km/h Wind und 12 cm Neuschnee. Die drei Beispiele aus dem Update-Leitfaden wurden gemeinsam in einem separaten Test eingelesen. |
+- Die Einzeltests für L20 und die Talabfahrt 20a liefern etwa 2,02 km Lift und 2,58 km Abfahrt. Die künstlichen Höhenänderungen von rund 505 und 515 m werden innerhalb von drei Metern reproduziert. Das Liftstück liefert null Abfahrtsmeter.
+- Dieselben zwei Linien wurden mit reproduzierbaren Störungen bis ±2, ±4 und ±7 m je Achse erkannt. Das ist eine kleine Auswahl. Eine zweite, nur wenige Meter versetzte Testpiste bleibt unentschieden. Eine einzelne Kreuzung sperrt eine sonst eindeutige Fahrt nicht.
+- Ein längerer Aufenthalt neben einem Hüttenpunkt zählt zunächst als Stillstand. Ein Indoor-Ausfall über 500 Sekunden löst einen Vorschlag aus. Nach Bestätigung bleibt die Messlücke kenntlich, ohne doppelte Zeit oder Entfernung.
+- Ein Zeitraffer mit **25.740 Punkten über mehr als sieben simulierte Stunden** ergab 30 Lift- und 30 Abfahrtsabschnitte. Nach JSON-Import und Neuberechnung waren die Statistiken identisch. Dies ist ein Datenmengentest, kein siebenstündiger Akkutest.
 
-### Pisten-Sammler und Erhalt persönlicher Daten
+## Browserabläufe
 
-- Den tatsächlichen Code von 0.4 aus Git in beiden Browsern geladen. Tourmarkierung und freien Text erfasst, alle 42 bisherigen Zeichenketten als gefahren im historischen Speicher hinterlegt. Bei Umstellung am gleichen Ursprung den neuen Export und die unveränderte Altliste kontrolliert. 40 Einträge konnten einer OSM-Piste zugeordnet werden, 2 blieben als private Einträge ohne Messwerte erhalten.
-- Abhaken, Rücknahme, mehrere Pisten in einer Abfahrt, manuelle Wiederholung, Zusammenführen eines manuellen Eintrags mit der passenden Etappe und erneutes Importieren einer früheren Sicherung geprüft. Zwei Abfahrten auf derselben 40a ergeben zwei Pistenfahrten, eine ID, eine Wiederholung und einmalige Länge gleich der halben Gesamtstrecke.
-- Für jedes der sieben Programme alle Schritte abgehakt. Summen der angehakten Routen stimmen mit den Modellwerten für Distanz, Höhe und eindeutige Pisten überein. Das prüft interne Konsistenz. GPS-Messungen lagen nicht vor.
-- Download der JSON-Sicherung mit dem gespeicherten Zustand verglichen. Eintrag entfernt, Sicherung zweimal importiert, ungültige Datei abgelehnt. Wechsel des Datenpakets und des App-Caches mit vorhandenen persönlichen Einträgen geprüft.
+### Bestehende Anwendung und Updates
 
-### Browser, Mobilansichten und PWA
+[Browserprüfung](tests/browser.py) mit echten früheren Dateien aus Git. 0.4 mit 42 historischen Bezeichnungen, Notiz und Häkchen wurde auf 1.1 umgestellt. 40 Bezeichnungen wurden offenen IDs zugeordnet, zwei eigene Varianten blieben erhalten. Ein eigener Durchlauf aktualisierte 1.0 vom aktuellen Hauptbranch auf 1.1. Der persönliche Speichereintrag blieb bytegleich, das Dienstagshäkchen für L20 sichtbar.
 
-- [Playwright-Test](tests/browser.py) mit Touch-Kontext und Größen **320×568, 375×667, 390×844, 430×932, 844×390 und 1280×800** CSS-Pixel. Auf allen fünf Hauptansichten in beiden Browsern die Dokumentbreite geprüft. Keine horizontale Überbreite über 1 px Toleranz. [Start](docs/home.png), [Tour](docs/tour.png) und [Karte](docs/map.png) sind Aufnahmen des WebKit-Testszenarios mit 390×844 CSS-Pixeln und zweifacher Pixeldichte.
-- Wechsel zwischen allen Kartenmodi, Zoomtaste, Ziehen, Hüttenumschalter, Sprung zu einer Etappe und vorhandenes Karten-Canvas. Pisten nach Gebiet, Farbe, Suchtext und Fahrstatus gefiltert, Lift- und Hüttenzahlen geprüft. Keine unbehandelten Seitenfehler im Hauptdurchlauf.
-- Manifest auf relativen Geltungsbereich, Startpfad, Standalone und tatsächliche PNG-Abmessungen 180, 192, 512 geprüft. Der Service Worker installierte das Paket im Projekt-Unterverzeichnis.
-- Chromium mit Playwright-Netzwerkabschaltung neu geladen. Die WebKit-Funktion für Netzabschaltung blockierte in dieser Umgebung auch Service-Worker-Antworten. Deshalb für WebKit das komplette bereitgestellte Projektverzeichnis vorübergehend vom Testserver entfernt. In beiden Fällen stammte die Startantwort nachweislich vom Service Worker. Ersatzroute, Karte mit geladenem Relief, 178 Pisten und neue Häkchen funktionierten nach Offline-Neustart.
-- In einer wegwerfbaren Kopie den Cache von `skiwelt-app-1.0.0-open` auf `skiwelt-app-1.0.1-open` erhöht. Der neue Cache war vorhanden, der vorherige entfernt, alle sieben Testeinträge einschließlich eigener Piste erhalten. Keine echte 1.0.1 veröffentlicht.
+In beiden Browsern wurden die Karte verschoben und gezoomt, Ebenen gewechselt, Etappen bearbeitet, Pisten gefiltert, Wiederholungen und eigene Pisten gespeichert, Sicherungen exportiert und erneut eingelesen. Für die Aktualisierung im Januar wurden die vier veränderlichen Dateien lokal ersetzt. Die Sperre von L69 und 20a setzte die Safari aus. Nur L69 gesperrt ergab „Filzboden & Aualm“. Geänderte Startzeit, Wind und Neuschnee erschienen in der App. Eine ungültige ID wurde abgelehnt. Nach einem Offline-Neustart blieben der letzte gültige Stand, die Karte und der Sammler verfügbar.
 
-### Trennung persönlicher und öffentlicher Daten
+### Tracker
 
-- Im Flugmodus-Szenario eine eigene Piste mit 660 m eingetragen, Fahrt markiert, in der Sicherung kontrolliert und nach erneutem Start sowie Cache-Wechsel geprüft. Der Name fehlte im separat gespeicherten öffentlichen Datenpaket. Im Hauptszenario wurden nur GET-Anfragen an den lokalen Testursprung bzw. lokale Browser-URLs beobachtet. Kein Versand des Testnamens in den beobachteten URLs. Die externen Informationslinks wurden dabei nicht geöffnet.
-- Ein separater Kerntest prüft den Import eigener Pisten, doppelte Sicherungen und das Zurückweisen unzulässiger Felder. Ein weiterer lehnt eine Gesamtinventarliste, fremde Tages-IDs und doppelte Betriebseinträge ab. Einzelne Meldungen zu eingeplanten Varianten sind möglich.
-- Die geplante Aufgabe wurde nur gelesen. Sie war zum Prüfzeitpunkt für den 03.01.2027, 09:00 Uhr Europe/Berlin aktiv. Das ist keine Garantie für späteren Zugriff oder automatische Zusammenführung.
+[GPS-Browserprüfung](tests/tracking.py) mit simulierten Standort-, Bewegungs-, Sichtbarkeits- und Wake-Lock-Ereignissen. Standortfreigabe und Verweigerung, Richtungspfeil, schlechter Empfang, Folgen und Abbruch durch Ziehen, Abstandshinweis, gesonderter Nachtstart, Pausieren, Fortsetzen und Beenden wurden geprüft. Die native Berechtigungsabfrage von iOS gehört nicht zur Simulation.
 
-### Im Testverlauf behoben
+Die Aufzeichnung lief ohne erreichbaren App-Server. Chromium wurde über Playwright offline geschaltet. Bei WebKit wurde der bereitgestellte Ordner vorübergehend entfernt und der Offline-Status für die Anzeige simuliert, weil die Playwright-Netzsperre dort auch Service-Worker-Antworten beeinträchtigt. Nach Neuladen im laufenden Betrieb blieben die Punkte erhalten. Der Tracker meldete „Unterbrochen“ und wartete auf Fortsetzen. Die Spur enthielt nach Abschluss eine zehnminütige Lücke und zwei Minuten manuelle Pause.
 
-Die neue Content Security Policy unterbindet auch die Auswertung von Test-Code als Zeichenkette. Der Browser-Test wartet daher über ein sichtbares Seitenelement auf Offline-Bereitschaft. Die Schutzrichtlinie blieb für die Tests aktiv.
+GPX mit drei getrennten Segmenten und vollständiges GPS-JSON wurden heruntergeladen und erneut eingelesen. Doppelimport, unzulässige XML-Deklaration mit DTD, Bestätigung und Änderung einer Zuordnung, Sammlerintegration, Löschen einer Fahrt und aller Aufnahmen wurden geprüft. Zwei lokal simulierte Cache-Wechsel von `skiwelt-app-1.1.0` auf Testversionen 1.1.1 und 1.1.2 erhielten die jeweils geprüften manuellen bzw. GPS-Daten. Die Testversionen wurden nicht veröffentlicht.
 
-Beim raschen Wechsel der Kartenansicht konnte eine noch laufende Zoom-Animation auf eine entfernte Karte zugreifen. Der Kartenaufbau nutzt jetzt keine verzögerte Zoom-Animation. Die Zuordnung der Brixen–Scheffau-Sperre wurde auf tatsächliche Übergänge begrenzt. Bereits mit einer Tour verknüpfte manuelle Einträge bleiben bei erneutem Import einer alten Sicherung zusammengeführt.
+[Standort](docs/gps-map.png) · [Genauigkeitskreis](docs/gps-accuracy.png) · [Aufnahme](docs/gps-live.png) · [Bilanz](docs/gps-day.png) · [Profile](docs/gps-profile.png)
 
-Im ersten Chromium-Test des Versionswechsels lieferte der lokale Testserver weiterhin die frühere HTML-Seite. Die gerade erst erzeugten Dateien von 0.4 hatten gegenüber der bereitliegenden 1.0 ein zu neues Änderungsdatum. Für den Test gelten nun die ursprünglichen Git-Zeitstempel. Zusätzlich verwendet jede statische Version eigene HTTP-Cache-Adressen. Anschließende Wiederholungen in beiden Browsern waren erfolgreich.
+## Wiederholen
 
-## Reproduzieren
-
-Node.js 24.22.3 und Python 3.12.14 mit Playwright 1.62.0. Der Kern benötigt keine externen npm-Pakete. Für die Browserprüfung sind Playwright samt Browsern und deren Linux-Systembibliotheken nötig. Sie verwendet vorhandenes Chromium, falls installiert, und sonst den mit Playwright installierten Browser. In der Cloud wurden zusätzliche WebKit-Bibliotheken in einem separaten Testverzeichnis bereitgestellt und die automatische Hostprüfung für diesen Aufbau deaktiviert. Für den Upgrade-Test wird der Git-Verlauf einschließlich `967c8b3` benötigt.
+Node.js 24.22.3, Python 3 und Playwright 1.62.0 mit Chromium und WebKit. Für die Upgrade-Tests muss die Git-Historie mit `967c8b3` und `b0c3375` vorliegen. Die Browserprogramme arbeiten in temporären Kopien.
 
 ```sh
 node --test tests/*.test.js
 node scripts/check.mjs --steps
 python3 scripts/audit.py
-python3 -m pip install playwright==1.62.0
-python3 -m playwright install --with-deps chromium webkit
 UPGRADE=1 python3 tests/browser.py
+TRACKING=1 python3 tests/browser.py
 ```
 
-Die Installationsbefehle gelten für eine neue Entwicklungsumgebung. Die Testläufe in der Cloud erfolgten je Browser separat mit `BROWSERS=chromium` und `BROWSERS=webkit`. Ohne `UPGRADE=1` entfällt der Test mit dem historischen Checkout. Die Browserprüfung nutzt einen kurzlebigen lokalen Server, temporäre Daten und ein neues Browserprofil. Keine Produktionsdaten erforderlich. Das Bestandsaudit arbeitet offline. Der optionale Neuaufbau des Katalogs erfordert die [Geodaten und Zusatzpakete](SOURCES.md).
+Mit `SCREENSHOTS=1` im letzten Aufruf werden die fünf WebKit-Abbildungen in `docs/` neu aufgenommen. Keine persönlichen Trackdateien verwenden.
 
-## Offen bis zur tatsächlichen Nutzung
+## Offen vor dem Einsatz
 
-- **Reales iPhone.** Keine physische iOS-Installation, keine Tests von Teilen-Menü, Dateiauswahl in der Home-App, Safe-Area-Ausschnitt, Speicherdruck oder Offline-Kaltstart direkt unter iOS. Dafür auf dem Zielgerät die [Schritte in der README](README.md#auf-dem-iphone-starten) ausführen.
-- **Veröffentlichung.** Erst nach Übernahme auf `main` können der produktive Pages-Lauf, die Auslieferung von 1.0 und der konkrete Versionswechsel auf dem Zielgerät bestätigt werden.
-- **Betrieb und Sicherheit.** Keine Ortsbesichtigung, keine Zusage von Öffnungen, beleuchteten Einzelwegen, Hüttenbetrieb, Befahrbarkeit, Wartezeiten oder Rücktransport. Am 3. Januar und vor jedem Start mit aktuellen Angaben und Betriebspersonal prüfen. Die geplante Aufgabe wurde weder geändert noch ausgeführt.
-- **Karten und Rechte.** Gegenüber dem vollständigen Betreiberbestand gibt es Unterschiede in Nummern, Abdeckung, Öffnungszeiten und Messwerten. Zuordnung, Rechte und öffentlich erreichbare frühere Stände siehe [SOURCES.md](SOURCES.md). Die technischen Prüfungen ersetzen keine verbindliche Rechtsberatung.
+Direkt auf dem iPhone sind insbesondere die Standortfreigabe in der Home-App, die Dateiablage in „Dateien“, GPS-Verhalten bei gesperrtem Gerät, Sensorverfügbarkeit, Akkulaufzeit bei Kälte und Speicherbereinigung zu prüfen. Die PWA verspricht keine Hintergrundaufnahme. Für den Sperrbildschirm empfiehlt sich eine native App mit lokalem GPX-Export. [Vorgehen und Quellen](GPS.md). Die Veröffentlichung und ihr echter Pages-Lauf stehen bis zur Freigabe aus.

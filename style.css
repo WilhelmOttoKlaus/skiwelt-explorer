@@ -748,3 +748,193 @@ li p,
 .upcoming span:first-child small:last-child {
   margin-top: 5px;
 }
+
+/* Live position and private log */
+#gpsIndicator[hidden] {
+  display: none;
+}
+#gpsIndicator {
+  position: fixed;
+  z-index: 2001;
+  bottom: calc(70px + var(--safe));
+  left: 0;
+  width: 100%;
+  min-height: 36px;
+  background: #993e17;
+  color: white;
+  border: 0;
+  border-radius: 0;
+  font-size: 14px;
+  padding: 8px;
+}
+#gpsIndicator.recording {
+  background: var(--teal);
+}
+body:has(#gpsIndicator:not([hidden])) {
+  padding-bottom: calc(139px + var(--safe));
+}
+#gpsIndicator:before {
+  content: '';
+  border-radius: 50%;
+  background: white;
+  width: 9px;
+  height: 9px;
+}
+.gpsPanel {
+  border-top: 5px solid var(--teal);
+  padding-top: 8px;
+}
+.gpsPanel .row button,
+.gpsMap button {
+  padding: 10px;
+}
+.gpsPanel .primary,
+.gpsMap .primary {
+  font-size: 16px;
+}
+.gpsPanel > small,
+.gpsPanel > button,
+.gpsPanel > #gpsFix:not(:empty),
+#gpsImport + small {
+  margin-top: 10px;
+}
+.gpsEnd,
+.gpsAlert {
+  color: #a93520;
+}
+.gpsAlert {
+  margin: 8px 0;
+  font-weight: 650;
+}
+.gpsMap {
+  margin-bottom: 10px;
+}
+:is(.gpsPanel, .gpsMap, .gpsLegend) [data-gps][aria-pressed='true'] {
+  color: white;
+  background: var(--teal);
+}
+.gpsPoint {
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 1px 5px #002d75;
+}
+.gpsPoint i {
+  display: block;
+  position: absolute;
+  top: -18px;
+  left: 1px;
+  border: 7px solid transparent;
+  border-top: 0;
+  border-bottom: 12px solid #005df5;
+  filter: drop-shadow(0 0 2px white);
+}
+.gpsRead,
+.gpsLegend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.gpsLegend {
+  font-weight: 700;
+  justify-content: flex-start;
+  column-gap: 12px;
+  margin: 4px 0 10px;
+}
+.gpsLegend button {
+  min-height: 38px;
+}
+.gpsMini {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 6px;
+  margin: 14px 0;
+}
+.gpsMini strong {
+  font-size: clamp(16px, 4.7vw, 23px);
+  letter-spacing: -0.04em;
+}
+.gpsMini small {
+  font-size: 13px;
+}
+.gpsSummary h2 {
+  font-size: clamp(32px, 9vw, 44px);
+  color: var(--teal);
+  margin: 16px 0;
+}
+.gpsSummary h2 span {
+  color: var(--ink);
+  font-size: 20px;
+}
+.gpsStack {
+  display: flex;
+  height: 16px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #eaf1f6;
+  margin: 18px 0 12px;
+}
+.gpsKey {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 8px;
+  border-radius: 50%;
+}
+.gpsSummary .row {
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+.gpsSummary p.row {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.gpsItem {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.gpsItem .row {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.gpsChart {
+  width: 100%;
+  margin: 12px 0 18px;
+  background: #f5f9fc;
+  border-radius: 10px;
+}
+#gpsResults details {
+  margin: 10px 0;
+}
+#gpsResults > strong {
+  margin: 20px 4px 9px;
+}
+[data-gps='backup'] {
+  margin-top: 14px;
+}
+@media (max-width: 370px) {
+  nav button {
+    font-size: 10px;
+  }
+  .gpsMini {
+    gap: 9px 3px;
+  }
+  .gpsMini small,
+  .gpsRead,
+  .gpsLegend {
+    font-size: 12px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #gpsIndicator {
+    bottom: calc(54px + var(--safe));
+  }
+  nav button {
+    font-size: 11px;
+    gap: 3px;
+  }
+}

@@ -56,7 +56,7 @@ def upgrade(browser, url, base, name):
     shutil.move(base,base.with_name('legacy'))
     release.rename(base)
     page.evaluate("async()=>{const r=await navigator.serviceWorker.ready; await r.update()}")
-    page.wait_for_function("async () => (await caches.keys()).includes('skiwelt-app-1.0.0-open') && !(await caches.keys()).includes('skiwelt-v5')")
+    page.wait_for_function("async () => (await caches.keys()).includes('skiwelt-app-1.1.0') && !(await caches.keys()).includes('skiwelt-v5')")
     page.wait_for_function("async () => (await navigator.serviceWorker.ready).active.state === 'activated'")
     page.reload()
     page.wait_for_selector('.hero')
@@ -70,9 +70,47 @@ def upgrade(browser, url, base, name):
     assert imported['done'] and 'Hang ohne Nummer' in imported['notes']
     assert len([e for e in imported['events'] if e['key'].startswith('legacy:')])==42, imported['notes']
     assert len(imported['local'])==2
-    print(name, "existing app 0.4 → 1.0 and cache v5 → 1.0.0 OK")
+    print(name, "existing app 0.4 → 1.1 and cache v5 → 1.1.0 OK")
     ctx.close()
     shutil.rmtree(base.with_name('legacy'))
+
+def current_upgrade(browser,url,base,name):
+    """Update an unmodified 1.0 at the current main commit in place."""
+    ref='b0c3375abb6d13c6cbc620f1b18a5ae5ca161094'
+    release=base.with_name('release')
+    base.rename(release)
+    base.mkdir()
+    paths=subprocess.check_output(['git','ls-tree','-r','--name-only',ref],cwd=root).decode().splitlines()
+    for path in paths:
+        if path.startswith(('tests/','scripts/','docs/')):continue
+        output=base/path
+        output.parent.mkdir(exist_ok=True,parents=True)
+        output.write_bytes(subprocess.check_output(['git','show',ref+':'+path],cwd=root))
+        os.utime(output,(1680000000,1680000000))
+    ctx=browser.new_context(viewport=dict(width=390,height=844),is_mobile=True,has_touch=True)
+    p=ctx.new_page()
+    p.set_default_timeout(12000)
+    p.goto(url)
+    p.locator('#status').filter(has_text='Offline bereit').wait_for()
+    p.reload()
+    p.click('nav [data-page="tour"]')
+    p.select_option('#day','west')
+    p.click('.next [data-step]')
+    old=p.evaluate('k=>localStorage.getItem(k)',key)
+    assert 'west:L20:1' in old and 'skiwelt-app-1.0.0-open' in p.evaluate('caches.keys()')
+    base.rename(base.with_name('previous'))
+    release.rename(base)
+    p.evaluate("async()=>{const r=await navigator.serviceWorker.ready;await r.update()}")
+    p.wait_for_selector('nav [data-page="tracker"]')
+    assert old==p.evaluate('k=>localStorage.getItem(k)',key)
+    assert 'skiwelt-app-1.1.0' in p.evaluate('caches.keys()')
+    p.click('nav [data-page="tour"]')
+    p.select_option('#day','west')
+    assert p.get_attribute('#leg0 [data-step]','aria-pressed')=='true'
+    print(name,'1.0 → 1.1, original storage and Tuesday check retained')
+    ctx.close()
+    shutil.rmtree(base.with_name('previous'))
+
 
 def check(browser, url, base, name):
     context = browser.new_context(viewport=dict(width=390, height=844),
@@ -102,13 +140,13 @@ def check(browser, url, base, name):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), (page.url,page.viewport_size)
     for width,height in [(320,568),(375,667),(390,844),(430,932),(844,390),(1280,800)]:
         page.set_viewport_size(dict(width=width,height=height))
-        for tab in ['home','tour','map','list','stats']:
+        for tab in ['home','tour','map','tracker','list','stats']:
             nav(tab)
             fits()
     page.set_viewport_size(dict(width=390,height=844))
     print(name, "layouts OK")
     nav('tour')
-    page.select_option('#day','west')
+    page.select_option('#day','safari')
     assert 'Stöckl & Siller' in page.inner_text('main')
     page.click('.next [data-step]')
     page.click('.next [data-step]')
@@ -119,7 +157,7 @@ def check(browser, url, base, name):
     page.click('#leg2 [data-step]')
     page.click('[data-locate="2"]')
     page.wait_for_selector('#map canvas')
-    assert page.input_value('#focus')=='west:22:1'
+    assert page.input_value('#focus')=='safari:22:1'
     page.click('.leaflet-control-zoom-in')
     page.wait_for_timeout(450)
     page.locator('#map').evaluate('(m)=>m.scrollIntoView({block:"center"})')
@@ -148,7 +186,7 @@ def check(browser, url, base, name):
         page.click(f'[data-kind="{k}"]')
         assert page.locator('article').count()==n
     nav('stats')
-    page.select_option('#scope','west')
+    page.select_option('#scope','safari')
     assert '2 / 178' in page.inner_text('main')
     with page.expect_download() as downloaded:
         page.click('#export')
@@ -171,7 +209,7 @@ def check(browser, url, base, name):
     nav('home')
     ops=base/'data/operations.json'
     def publish(closed):
-        payload={'updated':'2027-01-03T09:00:00+01:00','source':'https://example.org','days':{'2027-01-07':{'closed':closed}}}
+        payload={'updated':'2027-01-03T09:00:00+01:00','source':'https://example.org','days':{'2027-01-05':{'closed':closed}}}
         ops.write_text(json.dumps(payload))
         page.click('#status')
         page.click('#refresh')
@@ -179,15 +217,15 @@ def check(browser, url, base, name):
     for dataset,row in [('weather',dict(windKmh=16,tempC=-4,visibility='good')),('snow',dict(freshCm=12))]:
         (base/f'data/{dataset}.json').write_text(json.dumps({
             'updated':'2027-01-03T09:00:00+01:00','source':'https://example.org',
-            'days':{'2027-01-07':row}}))
+            'days':{'2027-01-05':row}}))
     toursfile=base/'data/tours.json'
     payload=json.loads(toursfile.read_text())
     payload['revision']='2027-01-03T09:00:00+01:00'
-    payload['days'][4]['start']='08:12'
+    payload['days'][1]['start']='08:12'
     toursfile.write_text(json.dumps(payload))
     publish(['L69','P29979896'])
     nav('tour')
-    page.select_option('#day','safari')
+    page.select_option('#day','west')
     assert 'Tour ausgesetzt' in page.inner_text('main')
     publish(['L69'])
     nav('tour')
@@ -238,12 +276,12 @@ def check(browser, url, base, name):
     else:
         context.set_offline(False)
     sw=base/'sw.js'
-    sw.write_text(sw.read_text().replace('skiwelt-app-1.0.0-open','skiwelt-app-1.0.1-open'))
+    sw.write_text(sw.read_text().replace('skiwelt-app-1.1.0','skiwelt-app-1.1.1'))
     page.evaluate("async()=>{const r=await navigator.serviceWorker.ready;await r.update()}")
     page.wait_for_timeout(2000)
     page.wait_for_selector('.hero')
     caches=page.evaluate("caches.keys()")
-    assert 'skiwelt-app-1.0.1-open' in caches and 'skiwelt-app-1.0.0-open' not in caches, caches
+    assert 'skiwelt-app-1.1.1' in caches and 'skiwelt-app-1.1.0' not in caches, caches
     assert len(saved()['events'])==7
     assert len(saved()['local'])==1
     assert all(method=='GET' and addr.startswith((url,'blob:','data:')) and 'Privater' not in addr for method,addr in requests),set(requests)
@@ -262,8 +300,15 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
             opts['executable_path']=shutil.which('chromium')
         browser=getattr(pw,name).launch(**opts)
         url=f'http://127.0.0.1:{server.server_port}/skiwelt-explorer/'
+        if os.environ.get('TRACKING')=='1':
+            from tracking import tracking
+            tracking(browser,url,base,name)
+            browser.close()
+            shutil.rmtree(base)
+            continue
         if os.environ.get('UPGRADE')=='1':
             upgrade(browser,url,base,name)
+            current_upgrade(browser,url,base,name)
         check(browser,url,base,name)
         browser.close()
         shutil.rmtree(base)
