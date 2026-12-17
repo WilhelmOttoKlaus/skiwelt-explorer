@@ -1,5 +1,5 @@
 // Increment with every static release. Dynamic JSON is refreshed as one validated snapshot in app.js.
-const cacheName = 'skiwelt-app-1.0.0-open'
+const cacheName = 'skiwelt-app-1.1.0'
 const files = [
   './',
   'index.html',
@@ -11,6 +11,15 @@ const files = [
   'alpen.svg',
   'style.css',
   'app.js',
+  'gps/analysis.js',
+  'gps/files.js',
+  'gps/layers.js',
+  'gps/match.js',
+  'gps/progress.js',
+  'gps/storage.js',
+  'gps/tracker.js',
+  'gps/view.js',
+
   'engine.js',
   'progress.js',
   'map.js',

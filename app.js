@@ -1,5 +1,11 @@
+import { routeDistance } from './gps/match.js'
+import { Tracker } from './gps/tracker.js'
+import { combine } from './gps/progress.js'
+import { controls, legend, dot, lines } from './gps/layers.js'
+import { trackerView, summaryGPS, editor, fix, stateLabel, numbers } from './gps/view.js'
 import {
   datasets,
+  segments,
   validate,
   windowFor,
   optimize,
@@ -15,7 +21,14 @@ import { icon, escape as h, badge } from './ui.js'
 
 const $ = (s) => document.querySelector(s),
   app = $('#app')
-const pages = { home: 'Woche', tour: 'Tour', map: 'Karte', list: 'Katalog', stats: 'Sammler' }
+const pages = {
+  home: 'Woche',
+  tour: 'Tour',
+  map: 'Karte',
+  tracker: 'Tracker',
+  list: 'Katalog',
+  stats: 'Sammler',
+}
 const tripNow = () =>
   new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Europe/Vienna',
@@ -83,7 +96,7 @@ let d,
   offline = false,
   registration,
   refreshing = false
-const completed = (s) => state.events.some((e) => e.key === s.key)
+const completed = (s) => combined.some((e) => e.key === s.key)
 const count = (t) => t.plan?.steps.filter(completed).length || 0
 const today = (t) => t.date === tripNow().slice(0, 10)
 let timer
@@ -120,9 +133,9 @@ function plan() {
   day =
     week.find((t) => t.id === day?.id) ||
     week.find((t) => today(t) && (t.id !== 'south' || tripNow().slice(-5) < '17:00')) ||
-    week[4]
+    week[1]
   pistes = Object.keys(d.catalog).filter((k) => k[0] === 'P')
-  all = stats(d, state.events)
+  collect()
 }
 function selectDay() {
   return (
@@ -419,6 +432,7 @@ function route() {
         s.dur +
         ' min · ' +
         (s.id ? level(a) : 'Verbindung') +
+        (combined.some((e) => e.key === s.key && e.gps) ? ' · GPS' : '') +
         (op?.open?.includes(s.id) ? ' · als offen gemeldet' : '') +
         '</small><strong>' +
         (s.id ? badge(a) : '') +
@@ -536,6 +550,7 @@ function mapView() {
   const e = day.plan?.steps.find((s) => s.key === focus)
   return (
     selectDay() +
+    controls() +
     '<div class="switch">' +
     [
       ['day', 'Tour'],
@@ -553,6 +568,7 @@ function mapView() {
     ' · Copernicus DEM · ' +
     external('https://leafletjs.com', 'Leaflet') +
     '</small>' +
+    legend() +
     (mapMode === 'day' && day.plan
       ? '<select id="focus" aria-label="Etappe zentrieren">' +
         options(
@@ -687,8 +703,8 @@ function results() {
     ' Treffer</p>' +
     entries
       .map(([id, a]) => {
-        const log = state.events.filter((e) => e.id === id && e.day === day.id)
-        const n = state.events.filter((e) => e.id === id).length
+        const log = combined.filter((e) => e.id === id && e.day === day.id)
+        const n = combined.filter((e) => e.id === id).length
         const times = kind === 'L' ? windowFor(d, day, id) : null
         const status = op?.closed?.includes(id)
           ? 'Gesperrt'
@@ -742,7 +758,15 @@ function results() {
           (a.note ? '<p>' + h(a.note) + '</p>' : '') +
           '<small>' +
           status +
-          (n ? ' · ' + n + ' Einträge, davon ' + log.length + ' hier' : '') +
+          (n
+            ? ' · ' +
+              n +
+              ' Einträge, davon ' +
+              log.length +
+              ' hier · ' +
+              log.filter((e) => e.gps).length +
+              ' GPS'
+            : '') +
           '</small><div class="row">' +
           (d.geo[id]
             ? '<button class="ghost" data-find="' + id + '">' + icon('map') + ' Karte</button>'
@@ -770,7 +794,7 @@ function results() {
       .join('')
 }
 function collection() {
-  const events = state.events.filter(
+  const events = combined.filter(
     (e) =>
       scope === 'all' || e.day === scope || (scope === 'wed' && ['south', 'night'].includes(e.day)),
   )
@@ -810,7 +834,7 @@ function collection() {
     a.unknown +
     ', fehlende Höhen: ' +
     a.missingHeight +
-    '. Ohne GPS.</p></details>' +
+    '. Kilometer und Höhen aus Katalog und Plan. GPS-Messwerte im Tracker.</p></details>' +
     btn('list', icon('plus') + ' Piste eintragen', 'primary wide') +
     '</section><section><h2>Nach Gebiet</h2>' +
     areas
@@ -840,7 +864,7 @@ function collection() {
         (e) =>
           '<div class="row option"><span>' +
           (e.day === 'old' ? 'Alt' : date(week.find((t) => t.id === e.day))) +
-          ' · ' +
+          (e.gps ? (e.corrected ? ' · GPS korrigiert · ' : ' · GPS · ') : ' · Manuell · ') +
           h((d.catalog[e.id]?.no || '') + ' ' + (d.catalog[e.id]?.name || 'Skiweg')) +
           '</span><button aria-label="Eintrag entfernen" data-remove="' +
           h(e.key) +
@@ -852,7 +876,7 @@ function collection() {
     '</details><details class="box"><summary>Fortschritt je Tour</summary>' +
     tiles() +
     '</details>' +
-    '<section><h2>Datensicherung</h2><p>Nur auf diesem Gerät. Vor einem Update oder dem Wechsel zur Home-App als Datei sichern.</p><button class="wide" id="export">Fortschritt exportieren</button><label class="file">Sicherung importieren<input type="file" id="import" accept=".json,application/json"></label><small>Import ergänzt neue Einträge. Gleiche Schlüssel zählen nur einmal.</small></section>' +
+    '<section><h2>Datensicherung</h2><p>Manuelle Einträge auf diesem Gerät. GPS-Daten separat im Tracker sichern. Vor einem Update oder dem Wechsel zur Home-App als Datei sichern.</p><button class="wide" id="export">Fortschritt exportieren</button><label class="file">Sicherung importieren<input type="file" id="import" accept=".json,application/json"></label><small>Import ergänzt neue Einträge. Gleiche Schlüssel zählen nur einmal.</small></section>' +
     '<details class="box"><summary>Notizen & Altbestand</summary><p>Freie Einträge und frühere Orts-Häkchen bleiben ohne Kilometer erhalten.</p><form id="note"><input required maxlength="140" placeholder="Freie Notiz" aria-label="Freie Notiz"><button>Hinzufügen</button></form>' +
     state.notes
       .map(
@@ -896,7 +920,7 @@ function info() {
     ]
       .map((x) => '<p>' + external(...x) + '</p>')
       .join('') +
-    '</section><section><h2>Über die App</h2><p>Unabhängige Reise-App · 1.0. Der Tourenplan ist öffentlich. Deine Sammlung bleibt in diesem Browser. Kein Angebot der Bergbahnen. Abdeckung bezieht sich auf Katalogeinträge, nicht Flächen.</p><p>Offener Katalog und Karte aus ' +
+    '</section><section><h2>Über die App</h2><p>Unabhängige Reise-App · 1.1. GPS und Bewegung werden auf dem Gerät verarbeitet. Kein externes Tracking. Standort nur nach Aktivierung, Bewegungssensor optional. GPS-Daten im Tracker exportieren oder löschen. Der Tourenplan ist öffentlich. Deine Sammlung bleibt in diesem Browser. Kein Angebot der Bergbahnen. Abdeckung bezieht sich auf Katalogeinträge, nicht Flächen.</p><p>Offener Katalog und Karte aus ' +
     external('https://www.openstreetmap.org/copyright', '© OpenStreetMap-Mitwirkende, ODbL') +
     ' (15.12.2026). ' +
     external('https://opendatacommons.org/licenses/odbl/1-0/', 'ODbL 1.0') +
@@ -910,6 +934,208 @@ function info() {
     '</section>'
   )
 }
+let tracker,
+  combined = [],
+  gpsScope = 'day'
+function collect() {
+  combined = combine(d, week, state.events, tracker?.records || [])
+  all = stats(d, combined)
+}
+function gpsUpdate(full = false, changed = false) {
+  if (!tracker || !week) return
+  if (changed) {
+    const before = combined.map((e) => e.key).join('|')
+    collect()
+    if (['tour', 'stats', 'home'].includes(page) && before !== combined.map((e) => e.key).join('|'))
+      full = true
+    if ($('#gpsStats')) {
+      const days =
+        gpsScope === 'all'
+          ? week
+          : gpsScope === 'wed'
+            ? week.filter((x) => ['night', 'south'].includes(x.id))
+            : [day]
+      $('#gpsStats').innerHTML = summaryGPS(
+        d,
+        tracker.records.filter((r) => days.some((x) => x.id === r.day)),
+        days,
+        combined,
+      )
+    }
+  }
+  if (full) collect()
+  if (full) {
+    const open = Array.from(document.querySelectorAll('details[open][id]'), (el) => el.id)
+    const center = map?.getCenter(),
+      zoom = map?.getZoom()
+    render()
+    if (map && center && !tracker.follow) map.setView(center, zoom)
+    for (const id of open) if (document.getElementById(id)) document.getElementById(id).open = true
+    return
+  }
+  const indicator = $('#gpsIndicator')
+  if (indicator) {
+    indicator.hidden = !tracker.current && !tracker.warning
+    indicator.textContent =
+      tracker.warning ||
+      (tracker.current
+        ? stateLabel(tracker) + ' · ' + date(week.find((x) => x.id === tracker.current.day)) + ' ›'
+        : '')
+    indicator.classList.toggle(
+      'recording',
+      tracker.active && !tracker.stale && !tracker.error && !tracker.warning,
+    )
+  }
+  if ($('#gpsFix')) $('#gpsFix').innerHTML = fix(tracker)
+  if ($('#gpsState')) $('#gpsState').textContent = stateLabel(tracker)
+  if ($('#gpsNumbers')) $('#gpsNumbers').innerHTML = numbers(tracker)
+  if ($('#gpsSensors'))
+    $('#gpsSensors').textContent =
+      (tracker.wake
+        ? tracker.sentinel
+          ? 'Bildschirm bleibt wach. '
+          : 'Wachhalten derzeit nicht aktiv. '
+        : '') +
+      (tracker.motion
+        ? Date.now() - tracker.sample < 2500
+          ? 'Bewegungssignal verfügbar.'
+          : 'Warte auf Sensor. '
+        : '')
+  if (map) {
+    if (changed)
+      lines(
+        map,
+        tracker.records.filter((r) => r.day === day.id),
+      )
+    dot(map, tracker)
+    const p = tracker.position
+    const offset = $('[data-gps="offset"]')
+    offset.setAttribute('aria-pressed', String(!!tracker.offset))
+    offset.textContent = 'Abstand · ' + (tracker.offset ? 'an' : 'aus')
+    const good = p && tracker.offset && day.plan && p.a <= 20 && Date.now() - p.t < 15000
+    if (!good || map.routeDay !== day.id) map.far = null
+    if (good && map.offsetFix !== p) {
+      const dist = routeDistance(
+        day.plan.steps.flatMap((x) => segments(d, d.network[x.k])),
+        p.pos,
+      )
+      map.routeDay = day.id
+      map.offsetFix = p
+      if (dist > 200) {
+        if (!map.far || p.t - map.far.last > 15000) map.far = { start: p.t, count: 0 }
+        map.far.count++
+        map.far.last = p.t
+      } else map.far = null
+    }
+    $('#gpsOffset').textContent =
+      map.far?.count >= 3 && p.t - map.far.start >= 10000
+        ? 'Über 200 m Abstand zur geplanten Kartenlinie. Karte kann Lücken haben.'
+        : ''
+    $('[data-gps="follow"]').setAttribute('aria-pressed', String(tracker.follow))
+  }
+}
+async function gpsAction(b) {
+  const t = tracker
+  const [action, id, start] = b.dataset.gps.split('/')
+  const r = t.records.find((r) => r.id === id)
+  const s = r?.result.sections.find((x) => x.start === +start)
+  switch (action) {
+    case 'current':
+      day = week.find((x) => x.id === t.current.day)
+      gpsScope = 'day'
+      go('tracker')
+      break
+    case 'start':
+      gpsScope = 'day'
+      t.start(day.id)
+      break
+    case 'pause':
+      t.pause()
+      break
+    case 'resume':
+      t.resume()
+      break
+    case 'finish':
+      if (confirm('Aufzeichnung beenden und auswerten?')) t.pause(true)
+      break
+    case 'wake':
+      t.wake = !t.wake
+      if (t.wake) t.lock()
+      else t.release()
+      render()
+      break
+    case 'motion':
+      if (t.motion) t.motionOff()
+      else await t.motionOn()
+      render()
+      break
+    case 'locate':
+      t.center = true
+      t.locate()
+      break
+    case 'offset':
+      t.offset = !t.offset
+      break
+    case 'follow':
+      t.follow = !t.follow
+      t.center = t.follow
+      if (t.follow) t.locate()
+      break
+    case 'fit':
+      t.center = t.follow = false
+      if (map.trackBounds.isValid()) map.fitBounds(map.trackBounds, { padding: [22, 22], maxZoom: 16 })
+      else toast('Keine GPS-Strecke für diese Tour.')
+      break
+    case 'off':
+      t.stop()
+      break
+    case 'scope':
+      gpsScope = id
+      render()
+      break
+    case 'backup':
+      t.export()
+      break
+    case 'gpx':
+      t.export(id)
+      break
+    case 'json':
+      t.export(id, true)
+      break
+    case 'delete':
+    case 'erase':
+      if (
+        confirm(
+          (id ? 'Diese Aufzeichnung' : 'Alle GPS-Aufzeichnungen') +
+            ' mit Zuordnungen löschen? Manuelle Häkchen bleiben.',
+        )
+      )
+        await t.remove(id)
+      break
+    case 'accept':
+      t.edit(r, s, s.candidate)
+      break
+    case 'edit':
+      b.closest('.gpsItem').querySelector('.editor').innerHTML = editor(d, s, id + '/' + start)
+      break
+    case 'assign':
+      t.edit(r, s, b.parentElement.querySelector('select').value)
+      break
+    case 'reset':
+      t.edit(r, s, 'auto')
+      break
+  }
+  gpsUpdate()
+}
+function removeGps(e) {
+  const [id, start] = e.gps.split('/')
+  const r = tracker.records.find((x) => x.id === id)
+  if (r.status !== 'done') return toast('GPS-Fahrten nach dem Beenden korrigieren.')
+  const s = r.result.sections.find((x) => x.start === +start)
+  if (confirm('GPS-Zuordnung entfernen? Die gemessene Spur und manuelle Einträge bleiben.'))
+    tracker.edit(r, s, s.kind)
+}
+
 function render() {
   map?.remove()
   map = null
@@ -926,9 +1152,28 @@ function render() {
         '</button>',
     )
     .join('')
-  app.innerHTML = { home, tour: route, list: listView, stats: collection, map: mapView, info }[page]()
+  app.innerHTML = {
+    home,
+    tour: route,
+    list: listView,
+    stats: collection,
+    map: mapView,
+    tracker: () => trackerView(tracker, d, day, week, selectDay, combined, gpsScope),
+    info,
+  }[page]()
   if (page === 'list') results()
-  if (page === 'map') map = showMap(d, week, day, mapMode, all, state.events, focus, huts)
+  if (page === 'map') {
+    map = showMap(d, week, day, mapMode, all, combined, focus, huts)
+    map.on('dragstart', () => {
+      tracker.follow = tracker.center = false
+      gpsUpdate()
+    })
+    lines(
+      map,
+      tracker.records.filter((r) => r.day === day.id),
+    )
+  }
+  gpsUpdate()
   alertStatus()
 }
 function go(next, keep = false) {
@@ -938,7 +1183,7 @@ function go(next, keep = false) {
 }
 function change(msg) {
   persist()
-  all = stats(d, state.events)
+  collect()
   if (page === 'list') results()
   else {
     const open = $('#log')?.open
@@ -975,7 +1220,16 @@ document.addEventListener('click', (event) => {
   const b = event.target.closest('button')
   if (!b || !state) return
   const x = b.dataset
+  if (x.gps) {
+    gpsAction(b).catch((err) => toast(err.message || 'GPS-Aktion fehlgeschlagen.'))
+    return
+  }
   if (x.page) {
+    if (x.page === 'tracker' && tracker.current) {
+      day = week.find((t) => t.id === tracker.current.day)
+      gpsScope = 'day'
+    } else if (x.page === 'tracker' && gpsScope === 'wed' && !['south', 'night'].includes(day.id))
+      gpsScope = 'day'
     if (page === 'stats' && x.page === 'list') {
       kind = 'P'
       q = area = diff = seen = ''
@@ -991,6 +1245,8 @@ document.addEventListener('click', (event) => {
     const step = day.plan.steps[x.step],
       was = completed(step),
       pos = b.closest('li')?.getBoundingClientRect().top
+    const auto = combined.find((e) => e.key === step.key && e.gps)
+    if (auto) return removeGps(auto)
     toggle(state, day, step)
     change(was ? 'Etappe zurückgenommen' : 'Etappe abgehakt')
     if (pos != null) window.scrollBy(0, $('#leg' + x.step).getBoundingClientRect().top - pos)
@@ -1020,13 +1276,20 @@ document.addEventListener('click', (event) => {
     change('Eigene Piste entfernt')
   } else if (x.add) {
     if (
-      state.events.some((e) => e.id === x.add && e.day === day.id) &&
+      combined.some((e) => e.id === x.add && e.day === day.id) &&
       !confirm('Eine weitere vollständige Abfahrt eintragen?')
     )
       return
-    state.events.push({ id: x.add, key: 'manual:' + crypto.randomUUID(), day: day.id })
+    state.events.push({
+      id: x.add,
+      ...(combined.some((e) => e.gps && e.id === x.add && e.day === day.id) && { extra: true }),
+      key: 'manual:' + crypto.randomUUID(),
+      day: day.id,
+    })
     change('Eingetragen für ' + date(day))
   } else if (x.remove) {
+    const auto = combined.find((e) => e.key === x.remove && e.gps)
+    if (auto) return removeGps(auto)
     state.events = state.events.filter((e) => e.key !== x.remove)
     change('Eintrag entfernt')
   } else if (x.delete != null) {
@@ -1077,7 +1340,23 @@ document.addEventListener('input', (e) => {
 })
 document.addEventListener('change', async (e) => {
   const { id, value, files } = e.target
+  if (id === 'gpsImport' && files[0]) {
+    try {
+      const added = await tracker.import(files[0], day.id)
+      if (!added.length) return toast('Bereits vorhanden oder zeitliche Überschneidung.')
+      day = week.find((x) => x.id === added.at(-1).day)
+      gpsScope = 'day'
+      gpsUpdate(true)
+      toast(added.length + ' Aufzeichnung(en) importiert.')
+      window.scrollTo(0, 0)
+    } catch {
+      toast('Import fehlgeschlagen. GPS-Datei, Zeitstempel und Speicher prüfen.')
+    } finally {
+      e.target.value = ''
+    }
+  }
   if (id === 'day') {
+    gpsScope = 'day'
     day = week.find((t) => t.id === value)
     focus = null
     render()
@@ -1177,7 +1456,7 @@ function worker() {
   const previous = navigator.serviceWorker.controller
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (previous && navigator.serviceWorker.controller !== previous) {
-      if (warning) {
+      if (warning || tracker.current || tracker.warning) {
         notice = 'Neue Version verfügbar. Erst Fortschritt sichern, dann neu öffnen.'
         alertStatus()
       } else location.reload()
@@ -1234,7 +1513,10 @@ async function start() {
     warning = 'Speicher nicht lesbar. Bestand vor neuen Einträgen sichern.'
     state = migrate(d, { done: {}, pistes: [] })
   }
+  tracker = new Tracker(d, gpsUpdate)
+  await tracker.init()
   plan()
+  if (tracker.current) day = week.find((t) => t.id === tracker.current.day)
   render()
   worker()
   if (navigator.onLine) refresh()
